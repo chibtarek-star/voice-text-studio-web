@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>استوديو الصوت والنص الذكي</title>
+  <script src="warmup.js" defer></script>
   <style>
     :root {
       --bg-1: #0b1020;
@@ -368,7 +369,9 @@
         await player.play().catch(() => {});
         statusEl.textContent = "تم توليد الصوت بنجاح! يمكنك الاستماع أو تحميل ملف MP3.";
       } catch (err) {
-        statusEl.textContent = `تعذر الاتصال بالخادم: ${err.message}`;
+        statusEl.textContent = window.studioExplainError
+          ? window.studioExplainError(err)
+          : `تعذر الاتصال بالخادم: ${err.message}`;
       } finally {
         btn.disabled = false;
         btn.textContent = "✨ توليد الصوت (MP3)";
