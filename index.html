@@ -1,29 +1,566 @@
-function getServerBaseUrl() {
-  return "https://voice-text-studio-api.onrender.com";
-}
-
-window.getStudioServerUrl = getServerBaseUrl;
-
-const origFetch = window.fetch.bind(window);
-window.fetch = function(inputUrl, init) {
-  const baseUrl = getServerBaseUrl();
-  if (typeof inputUrl === "string") {
-    if (
-      inputUrl.includes("127.0.0.1:8000") ||
-      inputUrl.includes("localhost:8000") ||
-      inputUrl.includes("chibtarek-star.github.io")
-    ) {
-      inputUrl = inputUrl
-        .replace(/https?:\/\/(?:127\.0\.0\.1|localhost):8000/g, baseUrl)
-        .replace(/https?:\/\/chibtarek-star\.github\.io(?:\/voice-text-studio-web)?/g, baseUrl);
-    } else if (inputUrl.startsWith("/")) {
-      inputUrl = baseUrl + inputUrl;
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو الصوت والنص الذكي</title>
+  <style>
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #131c36;
+      --card: rgba(23, 33, 62, 0.85);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text: #f3f6fc;
+      --muted: #9fb0d3;
+      --primary: #3b82f6;
+      --primary-2: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --surface: rgba(11, 16, 32, 0.65);
     }
-  } else if (inputUrl && typeof inputUrl.url === "string") {
-    const fixedUrl = inputUrl.url
-      .replace(/https?:\/\/(?:127\.0\.0\.1|localhost):8000/g, baseUrl)
-      .replace(/https?:\/\/chibtarek-star\.github\.io(?:\/voice-text-studio-web)?/g, baseUrl);
-    inputUrl = new Request(fixedUrl, inputUrl);
-  }
-  return origFetch(inputUrl, init);
-};
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.22), transparent 40%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      padding: 28px 16px 48px;
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 24px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.16));
+      border: 1px solid var(--card-border);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #dbeafe;
+      background: rgba(59, 130, 246, 0.25);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      background: linear-gradient(90deg, #93c5fd, #c4b5fd, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .counter {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    select, input[type="text"] {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"] {
+      width: 210px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-grad {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, var(--success));
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+
+    .recording {
+      background: linear-gradient(135deg, #dc2626, var(--danger)) !important;
+      color: #fff !important;
+      animation: pulse 1.3s infinite;
+    }
+
+    .audio-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .audio-box.show {
+      display: flex;
+    }
+
+    audio {
+      flex: 1;
+      min-width: 220px;
+      height: 38px;
+    }
+
+    .download-link {
+      text-decoration: none;
+      background: var(--success);
+      color: #06281e;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+  </style>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+  <div class="app-shell">
+    <header class="hero">
+      <div class="badge">✨ النسخة المطورة</div>
+      <h1>استوديو تحويل النص إلى صوت والصوت إلى نص</h1>
+      <p>نطق عربي احترافي عبر الخادم مع تحميل MP3 + تفريغ صوتي فوري مع تصدير النص</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔊 تحويل النص إلى صوت (TTS)</h2>
+          <span class="counter" id="char-count">0 حرف</span>
+        </div>
+
+        <textarea id="tts-text" dir="auto" placeholder="اكتب النص هنا بأي لغة ثم اختر لغة النطق لتحويله إلى صوت واضح..." oninput="updateCounter()"></textarea>
+
+        <div class="toolbar">
+          <select id="tts-lang" title="لغة النطق">
+            <option value="ar" selected>العربية</option>
+            <option value="fr">الفرنسية (Français)</option>
+            <option value="en">الإنجليزية (English)</option>
+            <option disabled>──────────</option>
+            <option value="is">الآيسلندية (Íslenska)</option>
+            <option value="ur">الأردية (اردو)</option>
+            <option value="af">الأفريكانية (Afrikaans)</option>
+            <option value="sq">الألبانية (Shqip)</option>
+            <option value="de">الألمانية (Deutsch)</option>
+            <option value="am">الأمهرية (አማርኛ)</option>
+            <option value="uk">الأوكرانية (Українська)</option>
+            <option value="es">الإسبانية (Español)</option>
+            <option value="et">الإستونية (Eesti)</option>
+            <option value="id">الإندونيسية (Bahasa Indonesia)</option>
+            <option value="it">الإيطالية (Italiano)</option>
+            <option value="eu">الباسكية (Euskara)</option>
+            <option value="pt">البرتغالية (البرازيل) (Português (Brasil))</option>
+            <option value="pt-PT">البرتغالية (البرتغال) (Português (Portugal))</option>
+            <option value="bg">البلغارية (Български)</option>
+            <option value="pa">البنجابية (ਪੰਜਾਬੀ)</option>
+            <option value="bn">البنغالية (বাংলা)</option>
+            <option value="my">البورمية (မြန်မာ)</option>
+            <option value="bs">البوسنية (Bosanski)</option>
+            <option value="pl">البولندية (Polski)</option>
+            <option value="ta">التاميلية (தமிழ்)</option>
+            <option value="th">التايلاندية (ไทย)</option>
+            <option value="tr">التركية (Türkçe)</option>
+            <option value="cs">التشيكية (Čeština)</option>
+            <option value="te">التيلوغوية (తెలుగు)</option>
+            <option value="gl">الجاليكية (Galego)</option>
+            <option value="jw">الجاوية (Basa Jawa)</option>
+            <option value="km">الخميرية (ខ្មែរ)</option>
+            <option value="da">الدنماركية (Dansk)</option>
+            <option value="ru">الروسية (Русский)</option>
+            <option value="ro">الرومانية (Română)</option>
+            <option value="sk">السلوفاكية (Slovenčina)</option>
+            <option value="si">السنهالية (සිංහල)</option>
+            <option value="sw">السواحيلية (Kiswahili)</option>
+            <option value="su">السوندانية (Basa Sunda)</option>
+            <option value="sv">السويدية (Svenska)</option>
+            <option value="sr">الصربية (Српски)</option>
+            <option value="zh-TW">الصينية (التقليدية) (中文 (繁體))</option>
+            <option value="zh-CN">الصينية (المبسطة) (中文 (简体))</option>
+            <option value="iw">العبرية (עברית)</option>
+            <option value="gu">الغوجاراتية (ગુજરાતી)</option>
+            <option value="fr-CA">الفرنسية (كندا) (Français (Canada))</option>
+            <option value="tl">الفلبينية (Filipino)</option>
+            <option value="fi">الفنلندية (Suomi)</option>
+            <option value="vi">الفيتنامية (Tiếng Việt)</option>
+            <option value="yue">الكانتونية (粵語)</option>
+            <option value="ca">الكتالونية (Català)</option>
+            <option value="hr">الكرواتية (Hrvatski)</option>
+            <option value="kn">الكنادية (ಕನ್ನಡ)</option>
+            <option value="ko">الكورية (한국어)</option>
+            <option value="lv">اللاتفية (Latviešu)</option>
+            <option value="la">اللاتينية (Latina)</option>
+            <option value="lt">الليتوانية (Lietuvių)</option>
+            <option value="mr">الماراثية (मराठी)</option>
+            <option value="ml">المالايالامية (മലയാളം)</option>
+            <option value="ms">الملايوية (Bahasa Melayu)</option>
+            <option value="no">النرويجية (Norsk)</option>
+            <option value="ne">النيبالية (नेपाली)</option>
+            <option value="hi">الهندية (हिन्दी)</option>
+            <option value="hu">الهنغارية (Magyar)</option>
+            <option value="ha">الهوسا (Hausa)</option>
+            <option value="nl">الهولندية (Nederlands)</option>
+            <option value="cy">الويلزية (Cymraeg)</option>
+            <option value="ja">اليابانية (日本語)</option>
+            <option value="el">اليونانية (Ελληνικά)</option>
+          </select>
+          <button class="btn-grad" id="gen-btn" onclick="generateCloudAudio()">✨ توليد الصوت (MP3)</button>
+          <button class="btn-ghost" onclick="speakBrowserFallback()">🔈 نطق سريع بالمتصفح</button>
+          <button class="btn-danger" onclick="stopAllAudio()">⏹ إيقاف</button>
+        </div>
+
+        <div class="audio-box" id="audio-box">
+          <audio id="audio-player" controls></audio>
+          <a id="download-btn" class="download-link" href="#" download="speech-ar.mp3">⬇ تحميل MP3</a>
+        </div>
+
+        <div class="status" id="tts-status">جاهز لتوليد الصوت عبر الخادم (https://voice-text-studio-api.onrender.com).</div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎙 تحويل الصوت إلى نص (STT)</h2>
+          <span class="counter">مباشر</span>
+        </div>
+
+        <textarea id="stt-text" placeholder="سيظهر النص المنطوق هنا أثناء التحدث..."></textarea>
+
+        <div class="toolbar">
+          <select id="stt-lang">
+            <option value="ar-DZ">العربية (الجزائر)</option>
+            <option value="ar-SA">العربية (السعودية)</option>
+            <option value="ar-EG">العربية (مصر)</option>
+            <option value="fr-FR">الفرنسية (Français)</option>
+            <option value="en-US">الإنجليزية (English)</option>
+          </select>
+          <button class="btn-success" id="record-btn" onclick="toggleRecording()">🎙 بدء التسجيل</button>
+          <button class="btn-ghost" onclick="copySttText()">📋 نسخ</button>
+          <button class="btn-ghost" onclick="downloadTxt()">💾 حفظ TXT</button>
+          <button class="btn-danger" onclick="clearSttText()">🗑 مسح</button>
+        </div>
+
+        <div class="status" id="stt-status">اختر اللغة ثم اضغط على "بدء التسجيل".</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CLOUD_BASE_URL = "https://voice-text-studio-api.onrender.com";
+    const API_URL = `${CLOUD_BASE_URL}/api/tts`;
+    let currentObjectUrl = null;
+
+    function updateCounter() {
+      const len = document.getElementById("tts-text").value.length;
+      document.getElementById("char-count").textContent = `${len} حرف`;
+    }
+
+    async function generateCloudAudio() {
+      const text = document.getElementById("tts-text").value.trim();
+      const lang = document.getElementById("tts-lang").value || "ar";
+      const statusEl = document.getElementById("tts-status");
+      const btn = document.getElementById("gen-btn");
+      const audioBox = document.getElementById("audio-box");
+      const player = document.getElementById("audio-player");
+      const downloadBtn = document.getElementById("download-btn");
+      const targetUrl = API_URL;
+
+      if (!text) {
+        statusEl.textContent = "يرجى إدخال نص أولاً قبل التوليد.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري التوليد...";
+      statusEl.textContent = "جاري إرسال النص إلى الخادم وتوليد ملف MP3...";
+
+      try {
+        const res = await fetch(targetUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, lang })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `فشل الطلب (${res.status})`);
+        }
+
+        const blob = await res.blob();
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(blob);
+
+        player.src = currentObjectUrl;
+        downloadBtn.href = currentObjectUrl;
+        downloadBtn.download = `speech-${lang}.mp3`;
+        audioBox.classList.add("show");
+        await player.play().catch(() => {});
+        statusEl.textContent = "تم توليد الصوت بنجاح! يمكنك الاستماع أو تحميل ملف MP3.";
+      } catch (err) {
+        statusEl.textContent = `تعذر الاتصال بالخادم: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ توليد الصوت (MP3)";
+      }
+    }
+
+    function speakBrowserFallback() {
+      const text = document.getElementById("tts-text").value.trim();
+      const statusEl = document.getElementById("tts-status");
+      if (!text) {
+        statusEl.textContent = "اكتب نصاً أولاً.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const lang = document.getElementById("tts-lang").value || "ar";
+      const langSelect = document.getElementById("tts-lang");
+      const langLabel = langSelect.options[langSelect.selectedIndex].text;
+      const browserLang = { iw: "he", jw: "jv", yue: "zh-HK" }[lang] || lang;
+      utter.lang = browserLang;
+      const voices = window.speechSynthesis.getVoices();
+      const wanted = browserLang.toLowerCase();
+      const match = voices.find(v => v.lang.toLowerCase().replace("_", "-") === wanted)
+        || voices.find(v => v.lang.toLowerCase().split(/[-_]/)[0] === wanted.split("-")[0]);
+      if (match) {
+        utter.voice = match;
+        utter.lang = match.lang;
+      }
+      window.speechSynthesis.speak(utter);
+      statusEl.textContent = match
+        ? `جاري النطق عبر صوت النظام: ${match.name}`
+        : `لا يوجد صوت للغة ${langLabel} مثبت في النظام؛ استخدم زر توليد الصوت (MP3) عبر الخادم.`;
+    }
+
+    function stopAllAudio() {
+      window.speechSynthesis.cancel();
+      const player = document.getElementById("audio-player");
+      player.pause();
+      player.currentTime = 0;
+      document.getElementById("tts-status").textContent = "تم إيقاف التشغيل.";
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const sttStatus = document.getElementById("stt-status");
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = (event) => {
+        let finalText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalText += event.results[i][0].transcript + " ";
+          }
+        }
+        if (finalText) {
+          document.getElementById("stt-text").value += finalText;
+        }
+      };
+
+      recognition.onerror = (e) => {
+        sttStatus.textContent = "تنبيه: " + e.error;
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        const btn = document.getElementById("record-btn");
+        btn.textContent = "🎙 بدء التسجيل";
+        btn.classList.remove("recording");
+        sttStatus.textContent = "تم إيقاف التسجيل.";
+      };
+    } else {
+      sttStatus.textContent = "متصفحك لا يدعم ميزة التعرف على الصوت.";
+    }
+
+    function toggleRecording() {
+      if (!recognition) return;
+      const btn = document.getElementById("record-btn");
+      if (!isRecording) {
+        recognition.lang = document.getElementById("stt-lang").value;
+        recognition.start();
+        isRecording = true;
+        btn.textContent = "⏹ إيقاف التسجيل";
+        btn.classList.add("recording");
+        sttStatus.textContent = "جاري الاستماع... تحدث الآن.";
+      } else {
+        recognition.stop();
+      }
+    }
+
+    function copySttText() {
+      const el = document.getElementById("stt-text");
+      if (!el.value.trim()) return;
+      navigator.clipboard.writeText(el.value);
+      sttStatus.textContent = "تم نسخ النص إلى الحافظة.";
+    }
+
+    function downloadTxt() {
+      const text = document.getElementById("stt-text").value;
+      if (!text.trim()) {
+        sttStatus.textContent = "لا يوجد نص لحفظه.";
+        return;
+      }
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "transcript.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      sttStatus.textContent = "تم حفظ الملف النصي transcript.txt.";
+    }
+
+    function clearSttText() {
+      document.getElementById("stt-text").value = "";
+      sttStatus.textContent = "تم مسح النص.";
+    }
+  </script>
+</body>
+</html>
