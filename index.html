@@ -273,10 +273,80 @@
           <span class="counter" id="char-count">0 حرف</span>
         </div>
 
-        <textarea id="tts-text" placeholder="اكتب النص العربي هنا لتحويله إلى صوت واضح وواقعي..." oninput="updateCounter()"></textarea>
+        <textarea id="tts-text" dir="auto" placeholder="اكتب النص هنا بأي لغة ثم اختر لغة النطق لتحويله إلى صوت واضح..." oninput="updateCounter()"></textarea>
 
         <div class="toolbar">
-          <input type="text" id="voice-id" value="pNInz6obpgDQGcFmaJgB" title="Voice ID من ElevenLabs" placeholder="Voice ID" />
+          <select id="tts-lang" title="لغة النطق">
+            <option value="ar" selected>العربية</option>
+            <option value="fr">الفرنسية (Français)</option>
+            <option value="en">الإنجليزية (English)</option>
+            <option disabled>──────────</option>
+            <option value="is">الآيسلندية (Íslenska)</option>
+            <option value="ur">الأردية (اردو)</option>
+            <option value="af">الأفريكانية (Afrikaans)</option>
+            <option value="sq">الألبانية (Shqip)</option>
+            <option value="de">الألمانية (Deutsch)</option>
+            <option value="am">الأمهرية (አማርኛ)</option>
+            <option value="uk">الأوكرانية (Українська)</option>
+            <option value="es">الإسبانية (Español)</option>
+            <option value="et">الإستونية (Eesti)</option>
+            <option value="id">الإندونيسية (Bahasa Indonesia)</option>
+            <option value="it">الإيطالية (Italiano)</option>
+            <option value="eu">الباسكية (Euskara)</option>
+            <option value="pt">البرتغالية (البرازيل) (Português (Brasil))</option>
+            <option value="pt-PT">البرتغالية (البرتغال) (Português (Portugal))</option>
+            <option value="bg">البلغارية (Български)</option>
+            <option value="pa">البنجابية (ਪੰਜਾਬੀ)</option>
+            <option value="bn">البنغالية (বাংলা)</option>
+            <option value="my">البورمية (မြန်မာ)</option>
+            <option value="bs">البوسنية (Bosanski)</option>
+            <option value="pl">البولندية (Polski)</option>
+            <option value="ta">التاميلية (தமிழ்)</option>
+            <option value="th">التايلاندية (ไทย)</option>
+            <option value="tr">التركية (Türkçe)</option>
+            <option value="cs">التشيكية (Čeština)</option>
+            <option value="te">التيلوغوية (తెలుగు)</option>
+            <option value="gl">الجاليكية (Galego)</option>
+            <option value="jw">الجاوية (Basa Jawa)</option>
+            <option value="km">الخميرية (ខ្មែរ)</option>
+            <option value="da">الدنماركية (Dansk)</option>
+            <option value="ru">الروسية (Русский)</option>
+            <option value="ro">الرومانية (Română)</option>
+            <option value="sk">السلوفاكية (Slovenčina)</option>
+            <option value="si">السنهالية (සිංහල)</option>
+            <option value="sw">السواحيلية (Kiswahili)</option>
+            <option value="su">السوندانية (Basa Sunda)</option>
+            <option value="sv">السويدية (Svenska)</option>
+            <option value="sr">الصربية (Српски)</option>
+            <option value="zh-TW">الصينية (التقليدية) (中文 (繁體))</option>
+            <option value="zh-CN">الصينية (المبسطة) (中文 (简体))</option>
+            <option value="iw">العبرية (עברית)</option>
+            <option value="gu">الغوجاراتية (ગુજરાતી)</option>
+            <option value="fr-CA">الفرنسية (كندا) (Français (Canada))</option>
+            <option value="tl">الفلبينية (Filipino)</option>
+            <option value="fi">الفنلندية (Suomi)</option>
+            <option value="vi">الفيتنامية (Tiếng Việt)</option>
+            <option value="yue">الكانتونية (粵語)</option>
+            <option value="ca">الكتالونية (Català)</option>
+            <option value="hr">الكرواتية (Hrvatski)</option>
+            <option value="kn">الكنادية (ಕನ್ನಡ)</option>
+            <option value="ko">الكورية (한국어)</option>
+            <option value="lv">اللاتفية (Latviešu)</option>
+            <option value="la">اللاتينية (Latina)</option>
+            <option value="lt">الليتوانية (Lietuvių)</option>
+            <option value="mr">الماراثية (मराठी)</option>
+            <option value="ml">المالايالامية (മലയാളം)</option>
+            <option value="ms">الملايوية (Bahasa Melayu)</option>
+            <option value="no">النرويجية (Norsk)</option>
+            <option value="ne">النيبالية (नेपाली)</option>
+            <option value="hi">الهندية (हिन्दी)</option>
+            <option value="hu">الهنغارية (Magyar)</option>
+            <option value="ha">الهوسا (Hausa)</option>
+            <option value="nl">الهولندية (Nederlands)</option>
+            <option value="cy">الويلزية (Cymraeg)</option>
+            <option value="ja">اليابانية (日本語)</option>
+            <option value="el">اليونانية (Ελληνικά)</option>
+          </select>
           <button class="btn-grad" id="gen-btn" onclick="generateCloudAudio()">✨ توليد الصوت (MP3)</button>
           <button class="btn-ghost" onclick="speakBrowserFallback()">🔈 نطق سريع بالمتصفح</button>
           <button class="btn-danger" onclick="stopAllAudio()">⏹ إيقاف</button>
@@ -284,7 +354,7 @@
 
         <div class="audio-box" id="audio-box">
           <audio id="audio-player" controls></audio>
-          <a id="download-btn" class="download-link" href="#" download="arabic-speech.mp3">⬇ تحميل MP3</a>
+          <a id="download-btn" class="download-link" href="#" download="speech-ar.mp3">⬇ تحميل MP3</a>
         </div>
 
         <div class="status" id="tts-status">جاهز لتوليد الصوت عبر الخادم (https://voice-text-studio-api.onrender.com).</div>
@@ -329,7 +399,7 @@
 
     async function generateCloudAudio() {
       const text = document.getElementById("tts-text").value.trim();
-      const voiceId = document.getElementById("voice-id").value.trim() || "pNInz6obpgDQGcFmaJgB";
+      const lang = document.getElementById("tts-lang").value || "ar";
       const statusEl = document.getElementById("tts-status");
       const btn = document.getElementById("gen-btn");
       const audioBox = document.getElementById("audio-box");
@@ -350,7 +420,7 @@
         const res = await fetch(targetUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, voice_id: voiceId })
+          body: JSON.stringify({ text, lang })
         });
 
         if (!res.ok) {
@@ -364,6 +434,7 @@
 
         player.src = currentObjectUrl;
         downloadBtn.href = currentObjectUrl;
+        downloadBtn.download = `speech-${lang}.mp3`;
         audioBox.classList.add("show");
         await player.play().catch(() => {});
         statusEl.textContent = "تم توليد الصوت بنجاح! يمكنك الاستماع أو تحميل ملف MP3.";
@@ -384,16 +455,23 @@
       }
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
+      const lang = document.getElementById("tts-lang").value || "ar";
+      const langSelect = document.getElementById("tts-lang");
+      const langLabel = langSelect.options[langSelect.selectedIndex].text;
+      const browserLang = { iw: "he", jw: "jv", yue: "zh-HK" }[lang] || lang;
+      utter.lang = browserLang;
       const voices = window.speechSynthesis.getVoices();
-      const arVoice = voices.find(v => v.lang.toLowerCase().includes("ar"));
-      if (arVoice) {
-        utter.voice = arVoice;
-        utter.lang = arVoice.lang;
+      const wanted = browserLang.toLowerCase();
+      const match = voices.find(v => v.lang.toLowerCase().replace("_", "-") === wanted)
+        || voices.find(v => v.lang.toLowerCase().split(/[-_]/)[0] === wanted.split("-")[0]);
+      if (match) {
+        utter.voice = match;
+        utter.lang = match.lang;
       }
       window.speechSynthesis.speak(utter);
-      statusEl.textContent = arVoice
-        ? `جاري النطق عبر صوت النظام: ${arVoice.name}`
-        : "لا يوجد صوت عربي مثبت في النظام؛ استخدم زر توليد الصوت (MP3) عبر الخادم.";
+      statusEl.textContent = match
+        ? `جاري النطق عبر صوت النظام: ${match.name}`
+        : `لا يوجد صوت للغة ${langLabel} مثبت في النظام؛ استخدم زر توليد الصوت (MP3) عبر الخادم.`;
     }
 
     function stopAllAudio() {
